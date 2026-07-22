@@ -6,6 +6,8 @@ pub struct Config {
     pub admin_username: String,
     pub admin_password_hash: String,
     pub session_secure: bool,
+    pub resend_api_key: Option<String>,
+    pub email_from: Option<String>,
 }
 
 impl Config {
@@ -26,6 +28,10 @@ impl Config {
         let session_secure = env::var("SESSION_SECURE")
             .map(|v| v == "true")
             .unwrap_or(false);
+        // Both optional: email notifications are disabled unless both are
+        // set, so the app runs fine without Resend configured at all.
+        let resend_api_key = env::var("RESEND_API_KEY").ok().filter(|s| !s.is_empty());
+        let email_from = env::var("EMAIL_FROM").ok().filter(|s| !s.is_empty());
 
         Self {
             database_url,
@@ -33,6 +39,8 @@ impl Config {
             admin_username,
             admin_password_hash,
             session_secure,
+            resend_api_key,
+            email_from,
         }
     }
 }

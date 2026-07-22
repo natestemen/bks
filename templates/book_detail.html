@@ -13,6 +13,38 @@
 {% if let Some(description) = book.description %}
 <p>{{ description }}</p>
 {% endif %}
+{% if book.has_read %}
+<p><em>The owner has read this one.</em></p>
+{% endif %}
 
 {% include "partials/request_status.html" %}
+
+<h2>Comments</h2>
+{% if comments.is_empty() %}
+<p>No comments yet.</p>
+{% endif %}
+<ul>
+    {% for c in comments %}
+    <li>
+        <strong>{{ c.author_name }}</strong>: {{ c.body }}
+        {% if is_admin %}
+        <form method="post" action="/admin/comments/{{ c.id }}/delete" style="display: inline;" onsubmit="return confirm('Delete this comment?');">
+            <input type="hidden" name="book_id" value="{{ book_id }}">
+            <button type="submit">Delete</button>
+        </form>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+
+<h3>Leave a comment</h3>
+<form method="post" action="/books/{{ book_id }}/comments">
+    <label>Your name
+        <input type="text" name="author_name" required>
+    </label>
+    <label>Comment
+        <textarea name="body" required></textarea>
+    </label>
+    <button type="submit">Post comment</button>
+</form>
 {% endblock %}

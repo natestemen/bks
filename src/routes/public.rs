@@ -1,10 +1,14 @@
 use askama::Template;
 use axum::extract::{Form, Path, Query, State};
 use axum::http::StatusCode;
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Redirect};
 use serde::Deserialize;
+use tower_sessions::Session;
 
-use crate::db::{self, models::Book};
+use crate::db::{
+    self,
+    models::{Book, Comment},
+};
 use crate::state::AppState;
 use crate::template::HtmlTemplate;
 
@@ -46,9 +50,15 @@ struct BookDetailTemplate {
     book_id: i64,
     available: bool,
     submitted: bool,
+    comments: Vec<Comment>,
+    is_admin: bool,
 }
 
-pub async fn book_detail(State(state): State<AppState>, Path(id): Path<i64>) -> impl IntoResponse {
+pub async fn book_detail(
+    State(state): State<AppState>,
+    Path(id): Path<i64>,
+    session: Session,
+) -> impl IntoResponse {
     let book = match db::books::get(&state.pool, id).await {
         Ok(Some(book)) => book,
         Ok(None) => return (StatusCode::NOT_FOUND, "book not found").into_response(),
@@ -66,13 +76,57 @@ pub async fn book_detail(State(state): State<AppState>, Path(id): Path<i64>) -> 
         }
     };
 
+    let comments = match db::comments::list_for_book(&state.pool, id).await {
+        Ok(comments) => comments,
+        Err(err) => {
+            tracing::error!(?err, "failed to load comments");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "failed to load book").into_response();
+        }
+    };
+
+    let is_admin = crate::auth::is_admin(&session).await;
+
     HtmlTemplate(BookDetailTemplate {
         book,
         book_id: id,
         available,
         submitted: false,
+        comments,
+        is_admin,
     })
     .into_response()
+}
+
+#[derive(Deserialize)]
+pub struct CommentForm {
+    author_name: String,
+    body: String,
+}
+
+pub async fn submit_comment(
+    State(state): State<AppState>,
+    Path(id): Path<i64>,
+    Form(form): Form<CommentForm>,
+) -> impl IntoResponse {
+    let author_name = form.author_name.trim();
+    let body = form.body.trim();
+
+    if !author_name.is_empty() && !body.is_empty() {
+        if let Err(err) = db::comments::create(
+            &state.pool,
+            db::comments::NewComment {
+                book_id: id,
+                author_name: author_name.to_string(),
+                body: body.to_string(),
+            },
+        )
+        .await
+        {
+            tracing::error!(?err, "failed to create comment");
+        }
+    }
+
+    Redirect::to(&format!("/books/{id}"))
 }
 
 #[derive(Template)]

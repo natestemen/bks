@@ -1,6 +1,7 @@
 mod auth;
 mod config;
 mod db;
+mod email;
 mod isbn;
 mod routes;
 mod state;
@@ -10,7 +11,7 @@ use time::Duration;
 use tokio::net::TcpListener;
 use tower_sessions::{Expiry, MemoryStore, SessionManagerLayer};
 
-use state::AppState;
+use state::{AppState, EmailConfig};
 
 #[tokio::main]
 async fn main() {
@@ -28,11 +29,20 @@ async fn main() {
         .build()
         .expect("failed to build http client");
 
+    let email = match (config.resend_api_key, config.email_from) {
+        (Some(api_key), Some(from)) => Some(EmailConfig { api_key, from }),
+        _ => {
+            tracing::info!("RESEND_API_KEY/EMAIL_FROM not set, email notifications disabled");
+            None
+        }
+    };
+
     let state = AppState {
         pool,
         admin_username: config.admin_username,
         admin_password_hash: config.admin_password_hash,
         http_client,
+        email,
     };
 
     let session_store = MemoryStore::default();

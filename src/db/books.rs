@@ -14,6 +14,7 @@ pub struct NewBook {
     pub published_year: Option<i64>,
     pub condition_notes: Option<String>,
     pub location_notes: Option<String>,
+    pub has_read: bool,
 }
 
 pub async fn list(pool: &SqlitePool) -> Result<Vec<Book>, sqlx::Error> {
@@ -85,8 +86,8 @@ pub async fn is_available(pool: &SqlitePool, book_id: i64) -> Result<bool, sqlx:
 pub async fn create(pool: &SqlitePool, new: NewBook) -> Result<Book, sqlx::Error> {
     sqlx::query_as::<_, Book>(
         r#"
-        INSERT INTO books (isbn, title, authors, cover_image_url, publisher, description, page_count, published_year, condition_notes, location_notes)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO books (isbn, title, authors, cover_image_url, publisher, description, page_count, published_year, condition_notes, location_notes, has_read)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *
         "#,
     )
@@ -100,6 +101,7 @@ pub async fn create(pool: &SqlitePool, new: NewBook) -> Result<Book, sqlx::Error
     .bind(new.published_year)
     .bind(new.condition_notes)
     .bind(new.location_notes)
+    .bind(new.has_read)
     .fetch_one(pool)
     .await
 }
@@ -110,7 +112,7 @@ pub async fn update(pool: &SqlitePool, id: i64, new: NewBook) -> Result<Book, sq
         UPDATE books
         SET isbn = ?, title = ?, authors = ?, cover_image_url = ?, publisher = ?,
             description = ?, page_count = ?, published_year = ?, condition_notes = ?,
-            location_notes = ?, updated_at = datetime('now')
+            location_notes = ?, has_read = ?, updated_at = datetime('now')
         WHERE id = ?
         RETURNING *
         "#,
@@ -125,6 +127,7 @@ pub async fn update(pool: &SqlitePool, id: i64, new: NewBook) -> Result<Book, sq
     .bind(new.published_year)
     .bind(new.condition_notes)
     .bind(new.location_notes)
+    .bind(new.has_read)
     .bind(id)
     .fetch_one(pool)
     .await

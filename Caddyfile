@@ -1,5 +1,3 @@
-# Replace with your actual domain. Caddy automatically provisions and
-# renews a Let's Encrypt certificate for it once DNS points at this host.
-your-domain.example.com {
+lib.nates.place {
     reverse_proxy app:3000
 }

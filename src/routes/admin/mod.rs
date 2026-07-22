@@ -7,6 +7,7 @@ use crate::state::AppState;
 
 mod auth;
 mod books;
+mod comments;
 mod dashboard;
 mod loans;
 mod requests;
@@ -19,6 +20,7 @@ pub fn admin_router() -> Router<AppState> {
         .route("/requests/{id}/deny", post(requests::deny))
         .route("/loans", get(loans::list).post(loans::create))
         .route("/loans/{id}/return", post(loans::mark_returned))
+        .route("/comments/{id}/delete", post(comments::delete))
         .route("/books", get(books::list))
         .route("/books/lookup", post(books::lookup))
         .route("/books/new", get(books::new_form).post(books::create))

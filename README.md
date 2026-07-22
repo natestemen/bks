@@ -34,6 +34,26 @@ the dev database).
 4. Visit `http://localhost:3000` for the public catalog, and
    `http://localhost:3000/admin` to log in and manage books/requests/loans.
 
+### Email notifications (optional)
+
+Requesters get an email when their request is approved or declined, sent via
+[Resend](https://resend.com). This is optional — leave `RESEND_API_KEY` and
+`EMAIL_FROM` unset in `.env` and the app runs fine without it (it just logs
+that notifications are disabled, and silently skips sending).
+
+To enable it: sign up at Resend, verify a sending domain (add the DNS records
+they give you, takes a few minutes), create an API key, and set:
+
+```
+RESEND_API_KEY=re_...
+EMAIL_FROM=Library <library@yourdomain.com>
+```
+
+`EMAIL_FROM` must be an address on the domain you verified. Note this only
+sends when the requester's contact info looks like an email address — if
+they left a phone number instead, notification is silently skipped since
+there's nothing to email.
+
 ## Deploying to a VPS
 
 This ships as a Docker Compose stack: the app container plus Caddy as a
@@ -48,11 +68,14 @@ Encrypt.
    ```
    ADMIN_USERNAME=admin
    ADMIN_PASSWORD_HASH='<hash from cargo run --bin hash_password -- ...>'
+   # Optional -- omit to leave email notifications disabled.
+   RESEND_API_KEY=re_...
+   EMAIL_FROM=Library <library@yourdomain.com>
    ```
 
-   (Docker Compose reads this `.env` to fill in `${ADMIN_USERNAME}` /
-   `${ADMIN_PASSWORD_HASH}` in `docker-compose.yml`. `DATABASE_URL`, `PORT`,
-   and `SESSION_SECURE` are already set directly in that file.)
+   (Docker Compose reads this `.env` to fill in the `${...}` references in
+   `docker-compose.yml`. `DATABASE_URL`, `PORT`, and `SESSION_SECURE` are
+   already set directly in that file.)
 
 3. Build and start:
 

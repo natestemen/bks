@@ -39,6 +39,7 @@ struct BookFormTemplate {
     published_year: String,
     condition_notes: String,
     location_notes: String,
+    has_read: bool,
 }
 
 impl BookFormTemplate {
@@ -59,6 +60,7 @@ impl BookFormTemplate {
                 .unwrap_or_default(),
             condition_notes: book.condition_notes.clone().unwrap_or_default(),
             location_notes: book.location_notes.clone().unwrap_or_default(),
+            has_read: book.has_read,
         }
     }
 }
@@ -131,6 +133,7 @@ pub struct BookForm {
     published_year: String,
     condition_notes: String,
     location_notes: String,
+    has_read: Option<String>,
 }
 
 fn empty_to_none(s: String) -> Option<String> {
@@ -175,6 +178,7 @@ impl From<BookForm> for NewBook {
             published_year: parse_optional_i64(&form.published_year),
             condition_notes: empty_to_none(form.condition_notes),
             location_notes: empty_to_none(form.location_notes),
+            has_read: form.has_read.is_some(),
         }
     }
 }

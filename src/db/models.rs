@@ -14,6 +14,7 @@ pub struct Book {
     pub published_year: Option<i64>,
     pub condition_notes: Option<String>,
     pub location_notes: Option<String>,
+    pub has_read: bool,
     pub added_at: NaiveDateTime,
     pub updated_at: NaiveDateTime,
 }
@@ -57,4 +58,13 @@ pub struct Loan {
     pub due_at: Option<NaiveDateTime>,
     pub returned_at: Option<NaiveDateTime>,
     pub status: LoanStatus,
+}
+
+#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+pub struct Comment {
+    pub id: i64,
+    pub book_id: i64,
+    pub author_name: String,
+    pub body: String,
+    pub created_at: NaiveDateTime,
 }

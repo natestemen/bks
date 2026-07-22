@@ -21,6 +21,10 @@
     <label>Location notes
         <input type="text" name="location_notes" value="{{ location_notes }}">
     </label>
+    <label>
+        <input type="checkbox" name="has_read" {% if has_read %}checked{% endif %}>
+        I've read this book
+    </label>
     <button type="submit">Save</button>
 </form>
 {% endblock %}
