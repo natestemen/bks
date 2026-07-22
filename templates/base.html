@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}My Library{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@2"></script>
+    <style>
+        /* Pico's .grid divides the row into exactly as many columns as
+           there are children, with no wrapping -- fine for a fixed layout,
+           but it makes a book gallery shrink into unreadable slivers as
+           more books are added. This wraps instead of squeezing. */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1.5rem;
+        }
+        .book-grid img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <nav>
+            <ul><li><strong><a href="/">My Library</a></strong></li></ul>
+        </nav>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

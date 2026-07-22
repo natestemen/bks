@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Manage Books — Admin{% endblock %}
+{% block content %}
+<a href="/admin">&larr; Admin home</a>
+<h1>Manage Books</h1>
+<p><a href="/admin/books/new" role="button">+ Add a book</a></p>
+<table>
+    <thead>
+        <tr><th>Title</th><th>Authors</th><th>ISBN</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for b in books %}
+        <tr>
+            <td>{{ b.title }}</td>
+            <td>{{ b.authors }}</td>
+            <td>{% if let Some(isbn) = b.isbn %}{{ isbn }}{% endif %}</td>
+            <td>
+                <a href="/admin/books/{{ b.id }}/edit">Edit</a>
+                <form method="post" action="/admin/books/{{ b.id }}/delete" style="display: inline;" onsubmit="return confirm('Delete this book?');">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

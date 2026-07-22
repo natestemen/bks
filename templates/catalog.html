@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Catalog — My Library{% endblock %}
+{% block content %}
+<h1>My Library</h1>
+<form method="get" action="/">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search title or author...">
+    <button type="submit">Search</button>
+</form>
+{% if books.is_empty() %}
+<p>No books found.</p>
+{% else %}
+<div class="book-grid">
+    {% for book in books %}
+    <article>
+        {% if let Some(cover) = book.cover_image_url %}
+        <img src="{{ cover }}" alt="Cover of {{ book.title }}">
+        {% endif %}
+        <h3><a href="/books/{{ book.id }}">{{ book.title }}</a></h3>
+        <p>{{ book.authors }}</p>
+    </article>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Pending Requests — Admin{% endblock %}
+{% block content %}
+<a href="/admin">&larr; Admin home</a>
+<h1>Pending Requests</h1>
+{% if requests.is_empty() %}
+<p>No pending requests.</p>
+{% endif %}
+<table>
+    <thead>
+        <tr><th>Book</th><th>Requester</th><th>Contact</th><th>Message</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for r in requests %}
+        <tr id="request-{{ r.id }}">
+            <td><a href="/books/{{ r.book_id }}">{{ r.book_title }}</a></td>
+            <td>{{ r.requester_name }}</td>
+            <td>{{ r.requester_contact }}</td>
+            <td>{% if let Some(message) = r.message %}{{ message }}{% endif %}</td>
+            <td>
+                <button hx-post="/admin/requests/{{ r.id }}/approve" hx-target="#request-{{ r.id }}" hx-swap="outerHTML">Approve</button>
+                <button hx-post="/admin/requests/{{ r.id }}/deny" hx-target="#request-{{ r.id }}" hx-swap="outerHTML">Deny</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

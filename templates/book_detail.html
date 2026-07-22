@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — My Library{% endblock %}
+{% block content %}
+<a href="/">&larr; Back to catalog</a>
+<h1>{{ book.title }}</h1>
+<p><strong>By:</strong> {{ book.authors }}</p>
+{% if let Some(publisher) = book.publisher %}
+<p><strong>Publisher:</strong> {{ publisher }}</p>
+{% endif %}
+{% if let Some(year) = book.published_year %}
+<p><strong>Published:</strong> {{ year }}</p>
+{% endif %}
+{% if let Some(description) = book.description %}
+<p>{{ description }}</p>
+{% endif %}
+
+{% include "partials/request_status.html" %}
+{% endblock %}

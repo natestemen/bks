@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit Book{% else %}Add Book{% endif %} — Admin{% endblock %}
+{% block content %}
+<a href="/admin/books">&larr; Back to books</a>
+<h1>{% if editing %}Edit Book{% else %}Add Book{% endif %}</h1>
+<form method="post" action="{% if editing %}/admin/books/{{ book_id }}/edit{% else %}/admin/books/new{% endif %}">
+    <label>ISBN
+        <input type="text" name="isbn" id="isbn-input" value="{{ isbn }}" autocomplete="off">
+    </label>
+    <button type="button" hx-post="/admin/books/lookup" hx-include="#isbn-input" hx-target="#book-form-fields" hx-swap="innerHTML">
+        Look up by ISBN
+    </button>
+
+    <div id="book-form-fields">
+        {% include "partials/book_form_fields.html" %}
+    </div>
+
+    <label>Condition notes
+        <input type="text" name="condition_notes" value="{{ condition_notes }}">
+    </label>
+    <label>Location notes
+        <input type="text" name="location_notes" value="{{ location_notes }}">
+    </label>
+    <button type="submit">Save</button>
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Active Loans — Admin{% endblock %}
+{% block content %}
+<a href="/admin">&larr; Admin home</a>
+<h1>Active Loans</h1>
+{% if loans.is_empty() %}
+<p>No active loans.</p>
+{% endif %}
+<table>
+    <thead>
+        <tr><th>Book</th><th>Borrower</th><th>Contact</th><th>Loaned</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for l in loans %}
+        <tr id="loan-{{ l.id }}">
+            <td><a href="/books/{{ l.book_id }}">{{ l.book_title }}</a></td>
+            <td>{{ l.borrower_name }}</td>
+            <td>{{ l.borrower_contact }}</td>
+            <td>{{ l.loaned_at }}</td>
+            <td>
+                <button hx-post="/admin/loans/{{ l.id }}/return" hx-target="#loan-{{ l.id }}" hx-swap="outerHTML">Mark returned</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Log a new loan</h2>
+{% if available_books.is_empty() %}
+<p>No available books to loan out.</p>
+{% else %}
+<form method="post" action="/admin/loans">
+    <label>Book
+        <select name="book_id" required>
+            {% for b in available_books %}
+            <option value="{{ b.id }}">{{ b.title }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Borrower name
+        <input type="text" name="borrower_name" required>
+    </label>
+    <label>Borrower contact
+        <input type="text" name="borrower_contact" required>
+    </label>
+    <button type="submit">Log loan</button>
+</form>
+{% endif %}
+{% endblock %}

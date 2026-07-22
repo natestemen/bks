@@ -1,0 +1,20 @@
+<div id="request-status">
+{% if submitted %}
+<p><strong>Thanks!</strong> Your request has been sent. The owner will reach out using the contact info you provided.</p>
+{% else if available %}
+<form hx-post="/books/{{ book_id }}/request" hx-target="#request-status" hx-swap="outerHTML">
+    <label>Your name
+        <input type="text" name="requester_name" required>
+    </label>
+    <label>Contact (email or phone)
+        <input type="text" name="requester_contact" required>
+    </label>
+    <label>Message (optional)
+        <textarea name="message"></textarea>
+    </label>
+    <button type="submit">Request to borrow</button>
+</form>
+{% else %}
+<p><em>This book is currently on loan.</em></p>
+{% endif %}
+</div>
